@@ -120,6 +120,49 @@ class HomeFragment : Fragment() {
             val mediaProjectionManager = requireContext().getSystemService(android.content.Context.MEDIA_PROJECTION_SERVICE) as android.media.projection.MediaProjectionManager
             screenCaptureLauncher.launch(mediaProjectionManager.createScreenCaptureIntent())
         }
+
+        binding.btnStop.setOnClickListener {
+            vcamService?.stopVirtualCamera()
+            stopFloatService()
+            Toast.makeText(context, "Injection stopped", Toast.LENGTH_SHORT).show()
+        }
+
+        binding.switchPreview.setOnCheckedChangeListener { _, isChecked ->
+            if (isChecked) {
+                if (checkOverlayPermission()) {
+                    startFloatService()
+                } else {
+                    binding.switchPreview.isChecked = false
+                    Toast.makeText(context, "Overlay permission required", Toast.LENGTH_SHORT).show()
+                }
+            } else {
+                stopFloatService()
+            }
+        }
+    }
+
+    private fun checkOverlayPermission(): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            if (!android.provider.Settings.canDrawOverlays(requireContext())) {
+                val intent = Intent(
+                    android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    android.net.Uri.parse("package:${requireContext().packageName}")
+                )
+                startActivity(intent)
+                return false
+            }
+        }
+        return true
+    }
+
+    private fun startFloatService() {
+        val intent = Intent(requireContext(), com.vcam.app.service.FloatService::class.java)
+        requireContext().startService(intent)
+    }
+
+    private fun stopFloatService() {
+        val intent = Intent(requireContext(), com.vcam.app.service.FloatService::class.java)
+        requireContext().stopService(intent)
     }
 
     private fun checkPermissions() {

@@ -5,11 +5,25 @@ import android.graphics.SurfaceTexture
 import android.hardware.camera2.CameraManager
 import android.view.Surface
 
-class VirtualCameraManager(private val context: Context) {
+class VirtualCameraManager private constructor(private val context: Context) {
+    
+    companion object {
+        @Volatile
+        private var instance: VirtualCameraManager? = null
+
+        fun getInstance(context: Context): VirtualCameraManager {
+            return instance ?: synchronized(this) {
+                instance ?: VirtualCameraManager(context.applicationContext).also { instance = it }
+            }
+        }
+    }
 
     private var activeSource: VideoSource? = null
-    private var virtualSurface: Surface? = null
-    private var surfaceTexture: SurfaceTexture? = null
+    fun getSource(): VideoSource? = activeSource
+
+    private var frameSplitter: FrameSplitter? = null
+    private var injectionSurface: Surface? = null
+    private var previewSurface: Surface? = null
 
     /**
      * Set the current source (Video/RTMP/Screen)
@@ -27,19 +41,36 @@ class VirtualCameraManager(private val context: Context) {
      * 3. Provide a surface that apps can bind to
      */
     fun startInjection() {
-        // Mocking the creation of a surface that would receive frames
-        surfaceTexture = SurfaceTexture(10) // Mock OES texture ID
-        virtualSurface = Surface(surfaceTexture)
+        if (frameSplitter == null) {
+            frameSplitter = FrameSplitter()
+        }
         
-        activeSource?.start(virtualSurface!!)
+        val inputSurface = frameSplitter!!.start()
+        
+        // Mock injection surface (in real use, this comes from CameraManager hook)
+        val mockST = SurfaceTexture(11)
+        injectionSurface = Surface(mockST)
+        frameSplitter!!.addOutputSurface(injectionSurface!!, 1280, 720)
+        
+        activeSource?.start(inputSurface)
+    }
+
+    fun setPreviewSurface(surface: Surface, width: Int, height: Int) {
+        previewSurface = surface
+        frameSplitter?.addOutputSurface(surface, width, height)
+    }
+
+    fun removePreviewSurface(surface: Surface) {
+        frameSplitter?.removeOutputSurface(surface)
+        previewSurface = null
     }
 
     fun stopInjection() {
         activeSource?.stop()
-        virtualSurface?.release()
-        surfaceTexture?.release()
-        virtualSurface = null
-        surfaceTexture = null
+        frameSplitter?.release()
+        frameSplitter = null
+        injectionSurface?.release()
+        injectionSurface = null
     }
 
     fun isRooted(): Boolean {
