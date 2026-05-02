@@ -1,0 +1,21 @@
+<resources>
+    <string name="app_name">VCam</string>
+    <string name="home_title">Source Picker</string>
+    <string name="settings_title">Settings</string>
+    <string name="controller_title">Controls</string>
+    
+    <string name="source_video">Video File</string>
+    <string name="source_rtmp">RTMP Stream</string>
+    <string name="source_screen">Screen Capture</string>
+    
+    <string name="btn_replace">Replace Camera</string>
+    <string name="btn_restore">Restore Camera</string>
+    <string name="btn_activate">Activate</string>
+    <string name="btn_save">Save Settings</string>
+    
+    <string name="permission_camera_denied">Camera permission is required to use this app.</string>
+    <string name="permission_overlay_denied">Overlay permission is required for the floating window.</string>
+    
+    <string name="rtmp_url_label">RTMP URL</string>
+    <string name="rtmp_url_hint">rtmp://your-stream-url</string>
+</resources>
