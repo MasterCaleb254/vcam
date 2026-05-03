@@ -149,6 +149,35 @@ class VirtualCameraManager private constructor(private val context: Context) {
      */
     fun getCurrentState(): CameraDeviceState? = cameraInjectionManager?.getCurrentState()
 
+    /**
+     * Get video source quality manager (creates if needed).
+     */
+    fun getSourceQualityManager(): VideoSourceManager {
+        if (sourceQualityManager == null) {
+            sourceQualityManager = VideoSourceManager(30)
+        }
+        return sourceQualityManager!!
+    }
+
+    /**
+     * Get current source quality metrics.
+     */
+    fun getSourceQuality(): VideoQualityMetrics? = sourceQualityManager?.getCurrentQuality()
+
+    /**
+     * Register a listener for source quality changes.
+     */
+    fun setOnSourceQualityChangedListener(listener: (VideoQualityMetrics) -> Unit) {
+        getSourceQualityManager().addQualityListener(listener)
+    }
+
+    /**
+     * Register a listener for source errors.
+     */
+    fun setOnSourceErrorListener(listener: (SourceError) -> Unit) {
+        getSourceQualityManager().addErrorListener(listener)
+    }
+
     fun isRooted(): Boolean {
         // Basic check for su binary
         return try {
