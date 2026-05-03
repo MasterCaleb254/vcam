@@ -42,6 +42,28 @@ class CameraInjectionManager(
                 return
             }
 
+            // Register virtual camera with system (Android 14+)
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                val registered = VirtualCameraRegistration.registerVirtualCamera(context)
+                if (!registered) {
+                    onErrorListener?.invoke(
+                        VirtualCameraDevice.ERROR_CODE_UNKNOWN,
+                        "Failed to register virtual camera with system"
+                    )
+                    return
+                }
+
+                // Log available cameras
+                val cameras = VirtualCameraRegistration.getAvailableCameras(context)
+                if (cameras.isEmpty()) {
+                    onErrorListener?.invoke(
+                        VirtualCameraDevice.ERROR_CODE_UNKNOWN,
+                        "No cameras available on system"
+                    )
+                    return
+                }
+            }
+
             // Create the appropriate virtual camera device
             virtualCamera = VirtualCameraFactory.create(context, frameSplitter).apply {
                 registerCallback(this@CameraInjectionManager)
