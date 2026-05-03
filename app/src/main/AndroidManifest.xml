@@ -88,6 +88,13 @@
                 android:resource="@xml/file_paths" />
         </provider>
 
+        <!-- Virtual Camera Provider (Android 14+) -->
+        <provider
+            android:name=".camera.device.VirtualCameraProvider"
+            android:authorities="com.vcam.app.camera.virtual"
+            android:enabled="true"
+            android:exported="false" />
+
     </application>
 
 </manifest>
