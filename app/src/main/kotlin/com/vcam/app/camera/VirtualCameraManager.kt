@@ -34,6 +34,9 @@ class VirtualCameraManager private constructor(private val context: Context) {
     // New camera injection system
     private var cameraInjectionManager: CameraInjectionManager? = null
     private val managerScope = CoroutineScope(Dispatchers.Default + Job())
+    
+    // Video quality management
+    private var sourceQualityManager: VideoSourceManager? = null
 
     init {
         // Initialize the camera injection manager
